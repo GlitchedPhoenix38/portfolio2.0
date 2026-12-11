@@ -1,10 +1,10 @@
-# Abdullah Ansari — Developer Portfolio
+GLITCHED PHONEIX - Developer Portfolio
 
-Personal portfolio for **Abdullah Ansari**, a B.Tech Computer Science Engineering student specialising in Cyber Security. The site presents selected projects, background, technology stack, experiments and contact links.
+Personal portfolio for **GLitched Phoneix**, a B.Tech Computer Science Engineering student specialising in Cyber Security. The site presents selected projects, background, technology stack, experiments and contact links.
 
 - **Live website:** https://glitchedphoenix38.github.io/portfolioabdullah/
 - **GitHub profile:** https://github.com/GlitchedPhoenix38
-- **Repository:** https://github.com/GlitchedPhoenix38/portfolioabdullah
+- **Repository:** https://github.com/GlitchedPhoenix38/portfolio2.0
 - **Default branch:** `main`
 
 > This README is the project handoff document. Keep it current whenever the portfolio's architecture, content, design, assets, deployment or behaviour changes. Record each meaningful change in [CHANGELOG.md](./CHANGELOG.md), so another developer or AI assistant can understand the project without relying on chat history.
