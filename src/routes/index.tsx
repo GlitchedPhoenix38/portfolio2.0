@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { projects, about, principles, stack, labs } from "@/lib/portfolio-content";
-import { HeroSequence } from "@/components/HeroSequence";
+
 import { ProjectDepth } from "@/components/ProjectDepth";
 import { RecentWork } from "@/components/RecentWork";
 
@@ -103,7 +103,7 @@ function SectionHeading({
     <header className="section-heading reveal">
       <div className="section-lead">
         <span className="eyebrow">
-          <span className="chapter-index">{number}</span> / DIRECTORY
+          <span className="chapter-index">{number}</span> / 05
         </span>
         <h2 id={id}>
           {title}
@@ -358,6 +358,7 @@ function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("top");
   const [selected, setSelected] = useState<Project | null>(null);
+  const [layout, setLayout] = useState<"Gallery" | "Index">("Index");
   const [stackCategory, setStackCategory] = useState(-1);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -413,11 +414,7 @@ function Portfolio() {
       frame = 0;
       if (!root) return;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const intro = sections[0]?.[1];
-      if (intro)
-        root.dataset["heroPastIntro"] = String(
-          intro.getBoundingClientRect().top < -window.innerHeight * 0.72,
-        );
+      root.toggleAttribute("data-scrolled", window.scrollY > 24);
       root.style.setProperty(
         "--page-progress",
         String(Math.max(0, Math.min(1, window.scrollY / maxScroll))),
@@ -427,6 +424,7 @@ function Portfolio() {
         if (element && element.getBoundingClientRect().top < window.innerHeight * 0.36)
           current = id;
       }
+      if (window.scrollY >= maxScroll - 2) current = "contact";
       setActive((value) => (value === current ? value : current));
       if (!motion.matches && depthQuery.matches) {
         // Only visible illustrations move, by at most 17px. Text and hit areas stay fixed.
@@ -530,6 +528,10 @@ function Portfolio() {
     triggerRef.current = event.currentTarget;
     setSelected(project);
   };
+  const presentation = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (presentation.current) presentation.current.scrollTop = 0;
+  }, [selected]);
   const selectedIndex = selected ? projects.indexOf(selected) : -1;
 
   return (
@@ -541,26 +543,23 @@ function Portfolio() {
       <header className="floating-header">
         <div className="nav-shell">
           <a className="brand" href="#top" aria-label="Abdullah Ansari home">
-            <span className="brand-mark" aria-hidden="true">
-              aa.
-            </span>
-            <span className="brand-label">
-              Abdullah Ansari<span>Developer / CSE</span>
-            </span>
+            <svg viewBox="0 0 72 40" width="64" height="36" aria-hidden="true">
+              <path
+                fill="currentColor"
+                fillRule="evenodd"
+                d="M0 38 17 2h10l9 19 9-19h10l17 36H60l-3-7H43l-3 7H32l-3-7H15l-3 7zm18-15h8l-4-10zm28 0h8l-4-10z"
+              />
+            </svg>
           </a>
+          <span className="availability">Available for work</span>
           <nav className="desktop-nav" aria-label="Main navigation">
-            {navigation.map(([id, label]) => (
-              <Button key={id} variant="navigation" asChild>
-                <a href={`#${id}`} aria-current={active === id ? "location" : undefined}>
-                  {label}
-                </a>
-              </Button>
+            {navigation.slice(1).map(([id, label]) => (
+              <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}>
+                {label}
+                {id === "contact" && <ArrowUpRight size={17} aria-hidden="true" />}
+              </a>
             ))}
           </nav>
-          <ExternalLink href={github} className="header-github">
-            <Github size={16} />
-            GitHub
-          </ExternalLink>
           <Button
             ref={menuRef}
             variant="glass"
@@ -595,78 +594,62 @@ function Portfolio() {
       </header>
 
       <main id="main">
-        <HeroSequence
-          id="top"
-          endAt="lab"
-          aria-labelledby="hero-title"
-          poster={`${import.meta.env.BASE_URL}hero-frames/frame_000001.jpg`}
-          frameCount={483}
-        >
-          <div className="container hero-inner">
-            <div className="hero-topline hero-entrance">
-              <span className="eyebrow">Portfolio / 2026</span>
-              <span className="availability">
-                <i aria-hidden="true" />
-                Available for freelance & collaboration
-              </span>
-            </div>
-            <h1 id="hero-title" className="hero-entrance">
-              <span>Abdullah</span>
-              <span>
-                <em>Ansari.</em>
-              </span>
-            </h1>
-            <p className="hero-identity hero-entrance">Developer &amp; Cyber Security student</p>
-            <p className="hero-description hero-entrance">
-              I build browser games and software that keeps people in control: local-first AI, audio
-              tools and privacy-minded applications.
+        <section id="top" className="summit" aria-labelledby="hero-title">
+          <img
+            className="landscape"
+            alt=""
+            src={`${import.meta.env.BASE_URL}summit.webp`}
+            fetchPriority="high"
+          />
+          <h1 id="hero-title">
+            Abdullah Ansari<span>.</span>
+          </h1>
+          <div className="introduction">
+            <p>
+              Independent developer
+              <br /> &amp; <em>cybersecurity student.</em>
             </p>
-            <div className="hero-actions hero-entrance">
-              <Button variant="studio" asChild>
-                <a href="#work">
-                  Selected work <ArrowDown aria-hidden="true" />
-                </a>
-              </Button>
-              <Button variant="glass" asChild>
-                <ExternalLink href={github}>
-                  <Github aria-hidden="true" />
-                  GitHub
-                </ExternalLink>
-              </Button>
+            <div className="intro-actions">
+              <a href="#work">
+                View work <ArrowDown size={17} aria-hidden="true" />
+              </a>
+              <ExternalLink href={github}>GitHub</ExternalLink>
             </div>
-            <figure className="hero-scene">
-              <img
-                src={`${import.meta.env.BASE_URL}hero-frames/frame_000210.jpg`}
-                alt=""
-                width={1280}
-                height={720}
-                decoding="async"
-              />
-              <figcaption>
-                <span>Motion study</span>
-                <span>Frame 210 / 483</span>
-              </figcaption>
-            </figure>
           </div>
-          <div className="container hero-bottom">
-            <a className="scroll-cue" href="#work">
-              <ArrowDown aria-hidden="true" />
+          <div className="summit-foot">
+            <a href="#work">
+              <ArrowDown aria-hidden="true" size={16} />
               Scroll to explore
             </a>
+            <Dialog.Root>
+              <Dialog.Trigger className="watch">
+                <span>
+                  <Play fill="currentColor" size={13} />
+                </span>
+                Motion study
+              </Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Overlay className="project-overlay" />
+                <Dialog.Content className="project-dialog cinema" aria-describedby={undefined}>
+                  <div className="dialog-top">
+                    <Dialog.Title>Motion study</Dialog.Title>
+                    <Dialog.Close className="icon-action" aria-label="Close motion study">
+                      <X />
+                    </Dialog.Close>
+                  </div>
+                  <video
+                    controls
+                    autoPlay
+                    muted
+                    playsInline
+                    aria-label="Animation of an emerald core suspended in rotating metal rings"
+                    src={`${import.meta.env.BASE_URL}motion-study.mp4`}
+                  />
+                </Dialog.Content>
+              </Dialog.Portal>
+            </Dialog.Root>
           </div>
-        </HeroSequence>
-
-        <div className="container identity-strip">
-          <span>
-            <small>Education</small>B.Tech CSE / Cyber Security / Year 2
-          </span>
-          <span>
-            <small>Working languages</small>Python · TypeScript · Kotlin · Dart
-          </span>
-          <span>
-            <small>Focus</small>Local-first and privacy-minded software
-          </span>
-        </div>
+        </section>
 
         <section
           className="section container work-section"
@@ -674,11 +657,21 @@ function Portfolio() {
           aria-labelledby="work-heading"
         >
           <SectionHeading id="work-heading" number="01" title="Selected work">
-            Recent browser games and six independent software projects, with notes on the
-            engineering behind them.
+            I build browser games and tools for speech, audio and AI that keep private data on your
+            device.
           </SectionHeading>
           <RecentWork />
-          <div className="work-index">
+          <div className="software-head">
+            <h3>Software</h3>
+            <div role="group" aria-label="Software view">
+              {(["Gallery", "Index"] as const).map((view) => (
+                <button key={view} aria-pressed={layout === view} onClick={() => setLayout(view)}>
+                  {view}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="work-index" data-layout={layout}>
             {projects.map((project, index) => (
               <article
                 key={project.id}
@@ -734,7 +727,7 @@ function Portfolio() {
           </div>
           <ProjectDepth />
           <div className="work-foot">
-            <span>Project status and source are listed above.</span>
+            <span>Open engineering notes for build details and project status.</span>
             <ExternalLink href={`${github}?tab=repositories`} className="text-link">
               All repositories
             </ExternalLink>
@@ -747,7 +740,7 @@ function Portfolio() {
             <div className="about-layout">
               <div className="about-profile reveal">
                 <p className="about-statement">
-                  I learn by building things that <em>work.</em>
+                  Your data should stay <em>yours.</em>
                 </p>
                 <div className="education-row">
                   <GraduationCap aria-hidden="true" />
@@ -910,7 +903,7 @@ function Portfolio() {
           </video>
           <div className="container contact-inner reveal">
             <span className="eyebrow">
-              <span className="chapter-index">05</span> / CONTACT
+              <span className="chapter-index">05</span> / 05
             </span>
             <h2 id="contact-heading">
               Let’s talk about
@@ -970,6 +963,7 @@ function Portfolio() {
           <Dialog.Overlay className="project-overlay" />
           <Dialog.Content
             className="project-dialog"
+            ref={presentation}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               triggerRef.current?.focus();

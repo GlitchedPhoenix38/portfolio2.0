@@ -181,20 +181,6 @@ for (const { label, ...configuration } of configs) {
         quality: 80,
       });
     });
-    const snapshot = () =>
-      page.evaluate(() => {
-        const element = document.querySelector("[data-hero-sequence]");
-        const canvas = document.querySelector(".hero-sequence__canvas");
-        return {
-          y: Math.round(scrollY),
-          frame: element?.dataset.heroFrame,
-          drawn: element?.dataset.heroDrawn,
-          exact: element?.dataset.heroExact,
-          ready: element?.dataset.ready,
-          reduced: element?.dataset.reduced,
-          canvas: canvas ? [canvas.width, canvas.height] : null,
-        };
-      });
     const moveTo = async (id) => {
       await page.locator(`#${id}`).evaluate((el) =>
         window.scrollTo({
@@ -204,32 +190,30 @@ for (const { label, ...configuration } of configs) {
       );
       await page.waitForTimeout(350);
     };
-    await check("hero scroll / exact frame or reduced-motion static fallback", async () => {
-      const first = await snapshot();
-      await moveTo("work");
-      const atWork = await snapshot();
-      const autoplay = page.locator(".hero-sequence__autoplay");
-      const autoplayAtWork = (await autoplay.count()) ? await autoplay.isVisible() : false;
-      result.observations.autoplayAtWork = autoplayAtWork;
-      if (process.env.QA_REQUIRE_DEPTH === "1")
-        assert.equal(autoplayAtWork, false, "hero journey CTA visible over Work");
-      await moveTo("lab");
-      if (configuration.reducedMotion !== "reduce")
-        await page.waitForFunction(
-          () => document.querySelector("[data-hero-sequence]")?.dataset.heroExact === "true",
-          { timeout: 10000 },
-        );
-      const atLab = await snapshot();
-      result.observations.hero = { first, atWork, atLab };
-      if (configuration.reducedMotion === "reduce") {
-        assert.equal(atLab.reduced, "true");
-        assert(!atLab.drawn, `reduced motion drew frame ${atLab.drawn}`);
-      } else {
-        assert.equal(first.ready, "true");
-        assert(Number(atLab.frame) > Number(first.frame));
-        assert.equal(atLab.exact, "true");
-        assert.equal(atLab.frame, atLab.drawn);
-      }
+    await check("illustrated cover and on-demand motion study", async () => {
+      assert(await page.locator("#top img").evaluate((el) => el.naturalWidth > 0));
+      assert(
+        !(await page.evaluate(() =>
+          performance
+            .getEntriesByType("resource")
+            .some((entry) => /hero-frames|motion-study/.test(entry.name)),
+        )),
+      );
+      const watch = page.getByRole("button", { name: /motion study/i });
+      await watch.click();
+      await page.waitForFunction(() => document.querySelector(".cinema video")?.currentTime > 0);
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "hidden" });
+      assert.equal(await page.locator(".cinema video").count(), 0);
+    });
+    await check("switch software views", async () => {
+      const art = page.locator(".work-card .project-art");
+      assert.equal(await art.count(), 6);
+      assert(!(await art.first().isVisible()));
+      await page.getByRole("button", { name: "Gallery", exact: true }).click();
+      assert(await art.first().isVisible());
+      await page.getByRole("button", { name: "Index", exact: true }).click();
+      assert(!(await art.first().isVisible()));
     });
     await check("section navigation / active anchor", async () => {
       const isMobile = configuration.isMobile;

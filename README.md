@@ -15,7 +15,7 @@ The portfolio is a single-page experience made of anchored sections:
 
 | Navigation label | Section ID | Purpose |
 |---|---|---|
-| Home | `#top` | Hero introduction and cinematic scroll-controlled image sequence |
+| Home | `#top` | Illustrated introduction and on-demand motion study |
 | Work | `#work` | Recent games, selected software projects, interactive workflow exhibit and engineering-notes dialogs |
 | About | `#about` | Background, education and engineering principles |
 | Stack | `#stack` | Filterable technology/tool inventory |
@@ -26,7 +26,7 @@ The navigation labels refer to **sections**, not separate pages.
 
 ### Recent work
 
-`src/components/RecentWork.tsx` presents The Grand Heist (public source and browser playtest), Empire Exchange (public source), and Merge Defend (public project website and browser game). Illustrations are original SVG schematics, not screenshots. Merge Defend game source is private and is not linked; site links are not publisher approval or release claims.
+`src/components/RecentWork.tsx` presents The Grand Heist (public source and browser playtest), Empire Exchange (public source), and Merge Defend (public project website and browser game). The three WebP cover illustrations are AI-generated concept art. Merge Defend game source is private and is not linked; site links are not publisher approval or release claims.
 
 ### Selected software projects
 
@@ -43,22 +43,14 @@ The same data file also contains the About copy, engineering principles, stack g
 
 ## 2. Visual identity and design direction
 
-The intended visual language is **Obsidian Emerald**:
+The cover uses a warm paper background, black type, a vermilion accent and a panoramic landscape illustration. Space Grotesk sets the name and section titles. Instrument Serif adds emphasis and JetBrains Mono labels technical details. Global tokens live in `src/styles.css`.
 
-- Deep obsidian background: `#080D0F`
-- Graphite green surfaces: `#101B1B`
-- Forest emerald: `#123C35`
-- Teal accent: `#18A999`
-- Ice mint highlight: `#A4F4D5`
-- Warm-white text: `#F2F5F3`
-- Muted text: `#A4B2AE`
-
-Use these as design-direction reference values; the actual CSS custom properties in `src/styles.css` are the implementation source of truth. Keep contrast, legibility, responsive layouts and reduced-motion support in mind. Avoid random decorative effects, excessive neon, or effects that compete with the content.
+Work opens with three illustrated games. The six software projects have two views. Index keeps names and links easy to scan. Gallery adds architecture diagrams, technology tags and summaries. Both open the same engineering notes.
 
 ### Motion principles
 
-- Home uses the existing scroll-controlled 483-frame JPEG hero sequence. The sequence scrubs from Home through Work and About, reaching its final frame as Lab enters the top of the viewport; the sticky image remains behind the opening viewport of Lab.
-- The editorial redesign adds restrained one-time scroll reveals and bounded local artwork parallax, CSS perspective on the existing hero still, and the keyboard/touch-operable `ProjectDepth` workflow exhibit. The hero introduction and Play Journey control leave view before the Work section. The contact video pauses when offscreen or reduced motion is requested and has an accessible playback control.
+- The landscape moves gently on scroll where CSS view timelines are supported. The motion study plays only after activation.
+- Section reveals, diagram parallax and the interactive workflow exhibit respect reduced motion. The contact video pauses offscreen.
 - Motion should be purposeful and related to each section's subject.
 - Respect `prefers-reduced-motion`.
 - Avoid unnecessary animation libraries or heavy GPU effects.
@@ -89,7 +81,7 @@ Important paths:
 | `src/routes/index.tsx` | Main portfolio route, section markup, navigation, interactions and project dialogs |
 | `src/routes/__root.tsx` | Root HTML document, metadata, stylesheet registration, TanStack shell and error boundary |
 | `src/lib/portfolio-content.ts` | Editable portfolio content: projects, About, principles, stack and Lab |
-| `src/components/HeroSequence.tsx` | Reusable canvas-based scroll-sequence hero component |
+| `src/components/HeroSequence.tsx` | Previous scroll sequence implementation, retained for reference |
 | `src/components/RecentWork.tsx` / `.css` | New browser game case studies, factual public links and original graphics |
 | `src/components/ProjectDepth.tsx` / `.css` | Interactive depth exhibit; six documented workflows, keyboard/touch and reduced-motion fallback |
 | `tests/atlas-portfolio-qa.mjs` | Independent static Pages browser QA across desktop, mobile and reduced motion |
@@ -106,33 +98,13 @@ Important paths:
 | `package.json` | Dependencies and scripts |
 | `CHANGELOG.md` | Chronological record of meaningful changes |
 
-The active page imports `HeroSequence` from `@/components/HeroSequence`. Do not replace or recreate it casually; inspect its implementation and existing tests before changing the hero.
+## 5. Cover art and motion study
 
-## 5. Hero image sequence
+The route uses `public/summit.webp` for the responsive cover. It loads the silent `public/motion-study.mp4` only when a visitor opens the Radix dialog. Native controls handle pause, seeking and fullscreen. Closing the dialog unmounts the player. The original 483 frames remain in the repository. To encode a fresh copy from those files with FFmpeg, run
 
-The Home hero uses an image sequence from the separate animation project. Its 483 frames are spread across 25% more scroll distance on desktop and 50% more on mobile than the measured Home-to-Lab span, reducing scroll sensitivity more on touch devices; the final frame therefore completes slightly farther into Lab.
-
-Known sequence details:
-
-- 483 JPEG frames.
-- Original frame dimensions: 1280 × 720 (16:9).
-- Sequential filenames: `frame_000001.jpg` through `frame_000483.jpg`.
-- Public asset directory: `public/hero-frames/`.
-- The hero poster/fallback currently points to the first frame using Vite's base URL:
-  `\`\`\`tsx
-  poster={`${import.meta.env.BASE_URL}hero-frames/frame_000001.jpg`}
-  \`\`\`
-- The image sequence is intended to be the actual hero background, with existing hero content rendered above it.
-- While the exact requested frame is loading, the canvas draws the nearest decoded frame (within a small frame window) so touch-scroll does not freeze on one image. The exact frame replaces the temporary fallback as soon as it decodes. Obsolete in-flight requests are cancelled after large scroll jumps so they cannot block current frames, especially on mobile. The canvas must not be hidden to reveal the first-frame poster, because frame 1 is almost black and would look like a dark flash.
-
-Asset URLs must use `import.meta.env.BASE_URL` (or an equivalent base-aware helper), not hard-coded root paths. This matters because the production site is deployed under `/portfolio2.0/`, while local development uses `/`.
-
-When changing the sequence:
-1. Preserve sequential frame names and verify all expected frames exist.
-2. Check the poster and canvas stacking order.
-3. Test loading, resizing, fast scrolling and reduced-motion behaviour.
-4. Confirm the final frame and sticky/pin release remain synchronised.
-5. Verify the frames are present in the production output.
+```sh
+ffmpeg -framerate 30 -i public/hero-frames/frame_%06d.jpg -an -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart public/motion-study.mp4
+```
 
 ## 6. Local development
 
@@ -244,6 +216,6 @@ After editing:
 This makes the repository self-documenting and gives future AI assistants a reliable handoff instead of requiring access to previous conversations.
 
 
-## 10. Initial loading screen
+## 12. Initial loading screen
 
-The previous first-visit three-second overlay was removed in the December editorial redesign. The prerendered portfolio content is visible immediately; the existing hero canvas still has its poster and progressive image loading. The retired loader image remains archived as an existing asset.
+The prerendered portfolio is visible immediately. The retired loader image remains archived.
