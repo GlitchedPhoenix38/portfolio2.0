@@ -85,12 +85,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       {
         property: "og:image",
-        content: "https://glitchedphoenix38.github.io/portfolioabdullah/og.png",
+        content: "https://glitchedphoenix38.github.io/portfolio2.0/og.png",
       },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:image",
-        content: "https://glitchedphoenix38.github.io/portfolioabdullah/og.png",
+        content: "https://glitchedphoenix38.github.io/portfolio2.0/og.png",
       },
     ],
     links: [

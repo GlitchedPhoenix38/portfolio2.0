@@ -1,3 +1,11 @@
+## 2026-12-26 — Repair GitHub Pages project base
+
+- **Request:** Ensure the tested redesign is available at the real live website.
+- **Changed:** Live Pages verification discovered the historical `/portfolioabdullah/` alias returned HTTP 404; GitHub actually deploys this repository at `/portfolio2.0/`. Corrected build base, social metadata, sitemap/robots, README, browser QA and workflow. CI now checks that emitted assets use the actual repository-name path before deployment.
+- **Preserved:** The editor-reviewed redesign, all original hero frames, newest project links, CSS interaction behavior, font licenses and existing user-facing content. Historical capture records retain their original URLs.
+- **Validation:** TypeScript, 5 Vitest tests and production Pages build passed. Prerendered HTML SHA-256 `9e1b32930a01daeafbf6f392bad031f6b3d0bf3f6dd7090503e3c662ff5ca738` contains correct `/portfolio2.0/assets/` paths with no obsolete alias; emitted HTML/CSS resource existence and all 483 hero frames verified.
+- **Commit:** Follow-up to verified redesign `e722081eafa8c478c3eff5cdf9cc9de3cbeff864`.
+
 ## 2026-12-26 — Editorial portfolio and interactive studio showcase
 
 - **Request:** Make the portfolio feel bespoke and deliberately engineered rather than template-generated; add meaningful interactive depth, parallax and scroll motion, and feature current work.

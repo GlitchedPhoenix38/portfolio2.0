@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Build static site for /portfolioabdullah/
+      - name: Build static site for /portfolio2.0/
         env:
           GITHUB_PAGES: "true"
         run: npm run build
@@ -39,6 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           test -f .output/public/index.html
+          # The project site lives at the actual repository name, not an old alias.
+          PAGES_BASE="/${GITHUB_REPOSITORY##*/}/"
+          grep -Fq "${PAGES_BASE}assets/" .output/public/index.html
           # GitHub Pages serves 404.html for unknown paths; hand them the app shell
           # so client-side routing can render the in-app not-found page.
           cp .output/public/index.html .output/public/404.html

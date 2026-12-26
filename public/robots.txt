@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://glitchedphoenix38.github.io/portfolioabdullah/sitemap.xml
+Sitemap: https://glitchedphoenix38.github.io/portfolio2.0/sitemap.xml

@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright-core");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.output/public");
 const output = path.resolve(process.env.QA_OUTPUT || "/tmp/portfolio-qa");
-const base = "/portfolioabdullah/";
+const base = "/portfolio2.0/";
 assert(existsSync(path.join(root, "index.html")), "Run the GitHub Pages build first");
 mkdirSync(output, { recursive: true });
 const types = {

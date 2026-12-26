@@ -2,7 +2,7 @@ Abdullah Ansari — Developer Portfolio
 
 Personal portfolio for **Abdullah Ansari (GlitchedPhoenix38)**, a B.Tech Computer Science Engineering student specialising in Cyber Security. The site presents recent browser games, selected independent software projects, engineering notes, background and technology stack.
 
-- **Live website:** https://glitchedphoenix38.github.io/portfolioabdullah/
+- **Live website:** https://glitchedphoenix38.github.io/portfolio2.0/
 - **GitHub profile:** https://github.com/GlitchedPhoenix38
 - **Repository:** https://github.com/GlitchedPhoenix38/portfolio2.0
 - **Default branch:** `main`
@@ -125,7 +125,7 @@ Known sequence details:
 - The image sequence is intended to be the actual hero background, with existing hero content rendered above it.
 - While the exact requested frame is loading, the canvas draws the nearest decoded frame (within a small frame window) so touch-scroll does not freeze on one image. The exact frame replaces the temporary fallback as soon as it decodes. Obsolete in-flight requests are cancelled after large scroll jumps so they cannot block current frames, especially on mobile. The canvas must not be hidden to reveal the first-frame poster, because frame 1 is almost black and would look like a dark flash.
 
-Asset URLs must use `import.meta.env.BASE_URL` (or an equivalent base-aware helper), not hard-coded root paths. This matters because the production site is deployed under `/portfolioabdullah/`, while local development uses `/`.
+Asset URLs must use `import.meta.env.BASE_URL` (or an equivalent base-aware helper), not hard-coded root paths. This matters because the production site is deployed under `/portfolio2.0/`, while local development uses `/`.
 
 When changing the sequence:
 1. Preserve sequential frame names and verify all expected frames exist.
@@ -173,7 +173,7 @@ Build output: `.output/public`.
 Deployment notes:
 
 - Keep GitHub Pages **Source** set to **GitHub Actions**.
-- The production base path is `/portfolioabdullah/`.
+- The production base path is `/portfolio2.0/`.
 - Local development and preview environments use the root base path.
 - The deployment workflow publishes `.output/public` and includes a `404.html` fallback for client-side routing.
 - Do not commit generated `.output` files unless the deployment architecture is intentionally changed.
