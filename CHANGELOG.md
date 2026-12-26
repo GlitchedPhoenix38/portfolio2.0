@@ -148,3 +148,11 @@ For every meaningful future change:
 6. Update README sections if the change affects architecture, setup, assets, dependencies, content structure or deployment.
 
 Do not invent historical steps or claim successful validation without evidence. If an older decision is unknown, mark it as unknown rather than guessing.
+
+## 2026-12-26 — Illustrated portfolio and software index
+
+- **Request** — Give the portfolio a distinct visual identity inspired by creative studios and editorial catalogs.
+- **Changed** — Updated `src/routes/index.tsx`, `src/styles.css`, `src/components/RecentWork.tsx`, `RecentWork.css`, `ProjectDepth.css` and `public/favicon.svg`. Added four original AI-generated WebP illustrations in `public/`. The opening uses the landscape, and game covers accompany existing links. Visitors can switch between the software index and gallery. The original animation now plays on request from `public/motion-study.mp4` in a dialog. Updated `README.md` and `tests/atlas-portfolio-qa.mjs` for these changes.
+- **Preserved** — All original frames, project notes, contact video, source and game links, keyboard navigation, motion preferences and GitHub Pages base path.
+- **Validation** — TypeScript, all five Vitest tests, Pages production build and 33 Chromium checks passed across desktop, emulated touch and reduced motion. ESLint reported six existing Fast Refresh warnings and no errors.
+- **Commit** — `2214832`
