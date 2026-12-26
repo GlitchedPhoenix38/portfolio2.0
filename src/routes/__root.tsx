@@ -78,14 +78,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Abdullah Ansari's developer and cyber security portfolio." },
       { name: "author", content: "Abdullah Ansari" },
       { property: "og:title", content: "Abdullah Ansari — Portfolio" },
-      { property: "og:description", content: "Abdullah Ansari's developer and cyber security portfolio." },
+      {
+        property: "og:description",
+        content: "Abdullah Ansari's developer and cyber security portfolio.",
+      },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://glitchedphoenix38.github.io/portfolioabdullah/og.png" },
+      {
+        property: "og:image",
+        content: "https://glitchedphoenix38.github.io/portfolioabdullah/og.png",
+      },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://glitchedphoenix38.github.io/portfolioabdullah/og.png" },
+      {
+        name: "twitter:image",
+        content: "https://glitchedphoenix38.github.io/portfolioabdullah/og.png",
+      },
     ],
     links: [
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,
@@ -110,11 +118,15 @@ declare module "@tanstack/react-router" {
 }
 
 function RootShell({ children }: { children: ReactNode }) {
-  const importedDocument = useImportedMatches({ select: matches => matches.at(-1)?.staticData.importedDocument });
+  const importedDocument = useImportedMatches({
+    select: (matches) => matches.at(-1)?.staticData.importedDocument,
+  });
   return (
     <html lang="en" {...importedDocument?.html}>
       <head>
-        <style href="site-import-inline" precedence="imported-inline">{"@layer imported-inline;"}</style>
+        <style href="site-import-inline" precedence="imported-inline">
+          {"@layer imported-inline;"}
+        </style>
         <HeadContent />
       </head>
       <body {...importedDocument?.body}>

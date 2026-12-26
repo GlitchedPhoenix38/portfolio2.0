@@ -1,6 +1,6 @@
-GLITCHED PHONEIX - Developer Portfolio
+Abdullah Ansari — Developer Portfolio
 
-Personal portfolio for **GLitched Phoneix**, a B.Tech Computer Science Engineering student specialising in Cyber Security. The site presents selected projects, background, technology stack, experiments and contact links.
+Personal portfolio for **Abdullah Ansari (GlitchedPhoenix38)**, a B.Tech Computer Science Engineering student specialising in Cyber Security. The site presents recent browser games, selected independent software projects, engineering notes, background and technology stack.
 
 - **Live website:** https://glitchedphoenix38.github.io/portfolioabdullah/
 - **GitHub profile:** https://github.com/GlitchedPhoenix38
@@ -16,7 +16,7 @@ The portfolio is a single-page experience made of anchored sections:
 | Navigation label | Section ID | Purpose |
 |---|---|---|
 | Home | `#top` | Hero introduction and cinematic scroll-controlled image sequence |
-| Work | `#work` | Selected projects with repository links and engineering-notes dialogs |
+| Work | `#work` | Recent games, selected software projects, interactive workflow exhibit and engineering-notes dialogs |
 | About | `#about` | Background, education and engineering principles |
 | Stack | `#stack` | Filterable technology/tool inventory |
 | Lab | `#lab` | Smaller projects and experiments |
@@ -24,12 +24,16 @@ The portfolio is a single-page experience made of anchored sections:
 
 The navigation labels refer to **sections**, not separate pages.
 
-### Selected projects
+### Recent work
+
+`src/components/RecentWork.tsx` presents The Grand Heist (public source and browser playtest), Empire Exchange (public source), and Merge Defend (public project website and browser game). Illustrations are original SVG schematics, not screenshots. Merge Defend game source is private and is not linked; site links are not publisher approval or release claims.
+
+### Selected software projects
 
 Project data is maintained in `src/lib/portfolio-content.ts`.
 
 - **Zayro** — terminal voice assistant for Arch Linux. Local wake-word detection, speech-to-text and spoken replies; configurable OpenAI-compatible reasoning provider with an offline rule-based fallback.
-- **FoziScribe** — offline audio/video transcription application built around faster-whisper.
+- **FizzScribe** — independent offline audio/video transcription workspace built around faster-whisper, editable timestamped transcripts and several local export formats.
 - **Text-to-Audio Studio** — local narration and text-to-speech studio.
 - **LocalMind** — hybrid offline/online AI image-editing workflow.
 - **peronal_ai** — multi-provider personal AI workspace (project name is intentionally written this way in the current content).
@@ -54,10 +58,11 @@ Use these as design-direction reference values; the actual CSS custom properties
 ### Motion principles
 
 - Home uses the existing scroll-controlled 483-frame JPEG hero sequence. The sequence scrubs from Home through Work and About, reaching its final frame as Lab enters the top of the viewport; the sticky image remains behind the opening viewport of Lab.
-- Other section animations are a future design task unless and until implemented and recorded here.
+- The editorial redesign adds restrained one-time scroll reveals and bounded local artwork parallax, CSS perspective on the existing hero still, and the keyboard/touch-operable `ProjectDepth` workflow exhibit. The hero introduction and Play Journey control leave view before the Work section. The contact video pauses when offscreen or reduced motion is requested and has an accessible playback control.
 - Motion should be purposeful and related to each section's subject.
 - Respect `prefers-reduced-motion`.
 - Avoid unnecessary animation libraries or heavy GPU effects.
+- Instrument Serif, Space Grotesk and JetBrains Mono Latin WOFF2 subsets are self-hosted in `src/assets/fonts/` from Fontsource 6.0.0; SIL OFL 1.1 notices are bundled in `public/fonts/`. The active route does not request remote fonts.
 
 ## 3. Technology
 
@@ -85,6 +90,9 @@ Important paths:
 | `src/routes/__root.tsx` | Root HTML document, metadata, stylesheet registration, TanStack shell and error boundary |
 | `src/lib/portfolio-content.ts` | Editable portfolio content: projects, About, principles, stack and Lab |
 | `src/components/HeroSequence.tsx` | Reusable canvas-based scroll-sequence hero component |
+| `src/components/RecentWork.tsx` / `.css` | New browser game case studies, factual public links and original graphics |
+| `src/components/ProjectDepth.tsx` / `.css` | Interactive depth exhibit; six documented workflows, keyboard/touch and reduced-motion fallback |
+| `tests/atlas-portfolio-qa.mjs` | Independent static Pages browser QA across desktop, mobile and reduced motion |
 | `src/components/` | Shared UI and application components |
 | `src/styles.css` | Active global stylesheet imported by the root route |
 | `src/styles/site.css` | Legacy/unused stylesheet at the time of this documentation; verify imports before changing |
@@ -238,4 +246,4 @@ This makes the repository self-documenting and gives future AI assistants a reli
 
 ## 10. Initial loading screen
 
-The first-visit loading overlay uses `public/loader-sanctuary.jpg` as a full-viewport static background. It appears immediately, stays for at least 3 seconds after the React page mounts, then fades away over 700ms to reveal the portfolio. The current progress treatment is a simple indeterminate line and text; the custom animation and background video are intentionally deferred to a later step.
+The previous first-visit three-second overlay was removed in the December editorial redesign. The prerendered portfolio content is visible immediately; the existing hero canvas still has its poster and progressive image loading. The retired loader image remains archived as an existing asset.

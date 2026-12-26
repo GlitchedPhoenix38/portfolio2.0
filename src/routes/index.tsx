@@ -1,99 +1,1057 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowDown, ArrowUp, ArrowUpRight, ArrowRight, ArrowLeft, Github, Menu, X, ShieldCheck, Code2, Terminal, AudioLines, Music2, FolderOpen, Clapperboard, Users, MessageSquare, Lightbulb, LockKeyhole, GraduationCap, Check, FlaskConical } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { projects, about, principles, stack, labs } from '@/lib/portfolio-content';
-import { HeroSequence } from '@/components/HeroSequence';
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
+  ArrowRight,
+  ArrowLeft,
+  Github,
+  Menu,
+  X,
+  GraduationCap,
+  Music2,
+  FolderOpen,
+  Clapperboard,
+  Users,
+  MessageSquare,
+  Lightbulb,
+  FlaskConical,
+  Pause,
+  Play,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { projects, about, principles, stack, labs } from "@/lib/portfolio-content";
+import { HeroSequence } from "@/components/HeroSequence";
+import { ProjectDepth } from "@/components/ProjectDepth";
+import { RecentWork } from "@/components/RecentWork";
 
-export const Route = createFileRoute('/')({
- head: () => ({ meta: [
-  { title: 'Abdullah Ansari — Independent Developer & Cyber Security Student' },
-  { name: 'description', content: 'Independent software, local-first AI and privacy-minded engineering. Explore Abdullah Ansari’s projects, engineering notes and creative experiments.' },
-  { property: 'og:title', content: 'Abdullah Ansari — Software, thoughtfully built.' },
-  { property: 'og:description', content: 'A portfolio of local-first AI, audio tooling, Android and web development by Abdullah Ansari.' },
-  { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
- ] }),
- staticData: { importedDocument: { html: { lang: 'en' }, body: {} } }, component: Portfolio,
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Abdullah Ansari — Independent Developer & Cyber Security Student" },
+      {
+        name: "description",
+        content:
+          "Explore my work in interactive browser games, local-first AI, privacy-minded software and audio tooling.",
+      },
+      { property: "og:title", content: "Abdullah Ansari — Developer & Cyber Security Student" },
+      {
+        property: "og:description",
+        content:
+          "A portfolio of local-first AI, audio tooling, Android and web development by Abdullah Ansari.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  staticData: { importedDocument: { html: { lang: "en" }, body: {} } },
+  component: Portfolio,
 });
-const github = 'https://github.com/GlitchedPhoenix38';
-// Server and client must serialise these generated SVG/style values identically,
-// otherwise hydration reports an attribute mismatch on the decorative artwork.
-const round = (value: number) => Math.round(value * 100) / 100;
-const navigation: [string, string][] = [['top','Home'],['work','Work'],['about','About'],['stack','Stack'],['lab','Lab'],['contact','Contact']];
-const labIcons = [Music2,FolderOpen,Clapperboard,Users,MessageSquare,Lightbulb];
-const principleIcons = [LockKeyhole,ShieldCheck,Terminal,Check];
-type Project = typeof projects[number];
 
-function ExternalLink({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
- return <a href={href} target="_blank" rel="noreferrer" className={className}>{children}<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>;
+const github = "https://github.com/GlitchedPhoenix38";
+const navigation: [string, string][] = [
+  ["top", "Home"],
+  ["work", "Work"],
+  ["about", "About"],
+  ["stack", "Stack"],
+  ["lab", "Lab"],
+  ["contact", "Contact"],
+];
+const labIcons = [Music2, FolderOpen, Clapperboard, Users, MessageSquare, Lightbulb];
+const projectCaptions = [
+  "Wake word → speech → reply",
+  "Audio → segments → text & subtitles",
+  "Script → chunks → WAV",
+  "One editor, local and cloud",
+  "Typed adapters → provider",
+  "Original & separate app space",
+];
+type Project = (typeof projects)[number];
+
+function ExternalLink({
+  href,
+  children,
+  className = "",
+}: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={className}>
+      {children}
+      <ArrowUpRight aria-hidden="true" />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
 }
-function SectionHeading({ number, label, title, accent, children }: { number: string; label: string; title: string; accent?: string; children?: ReactNode }) {
- return <div className="section-heading reveal"><div><div className="eyebrow"><span>{number} / {label}</span></div><h2>{title}{accent && <> <em>{accent}</em></>}</h2></div>{children && <p>{children}</p>}</div>;
+
+function SectionHeading({
+  id,
+  number,
+  title,
+  children,
+}: {
+  id: string;
+  number: string;
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="section-heading reveal">
+      <div className="section-lead">
+        <span className="eyebrow">
+          <span className="chapter-index">{number}</span> / DIRECTORY
+        </span>
+        <h2 id={id}>
+          {title}
+          <span className="heading-dot">.</span>
+        </h2>
+      </div>
+      {children && <p className="section-intro">{children}</p>}
+    </header>
+  );
 }
-function ProjectArt({ index }: { index: number }) {
- return <div className={`project-art art-${index}`} aria-hidden="true"><svg viewBox="0 0 320 200" fill="none">
-  {index === 0 && <><g className="art-rotate">{[27,47,68,89].map(r=><circle key={r} cx="160" cy="100" r={r} className={r===47?'art-line':'art-soft'} />)}<path d="M160 11A89 89 0 0 1 249 100M160 147a47 47 0 0 1-47-47" className="art-silver" /></g><circle cx="160" cy="100" r="8" className="art-fill"/><path d="M39 100h24m194 0h24" className="art-line"/></>}
-  {index === 1 && <>{Array.from({length:35},(_,i)=><rect key={i} x={25+i*8} y={round(100-(15+Math.abs(Math.sin(i*.67))*48))} width="3" height={round(30+Math.abs(Math.sin(i*.67))*96)} rx="1.5" className={`art-fill ${i%3?'art-dim':''} art-wave`}/>) }<path d="M25 171h270" className="art-soft"/><circle cx="190" cy="171" r="3" className="art-fill"/></>}
-  {index === 2 && <><g className="art-wave"><path d="M10 62q18-30 36 0t36 0t36 0t36 0t36 0t36 0t36 0t36 0t36 0" className="art-line"/><path d="M10 100q25 25 50 0t50 0t50 0t50 0t50 0t50 0" className="art-silver"/><path d="M10 138q14-15 28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0" className="art-soft"/></g><path d="M15 174h290" className="art-soft"/></>}
-  {index === 3 && <><rect x="38" y="26" width="244" height="146" rx="7" className="art-silver"/><path d="M160 26v146" className="art-soft"/>{[48,67,86,105,124,143].map((y,i)=><path key={y} d={`M54 ${y}h${75-i*5}`} className="art-soft"/>)}<rect x="175" y="46" width="89" height="107" rx="4" className="art-line"/><circle cx="219" cy="89" r="24" className="art-soft"/><path d="m179 143 26-28 18 18 20-38 18 48" className="art-line"/></>}
-  {index === 4 && <>{[[56,55],[56,100],[56,145],[262,68],[262,132]].map(([x,y],i)=><g key={i}><path d={`M${x} ${y}L160 100`} className="art-soft"/><circle cx={x} cy={y} r="9" className="art-graphite"/></g>)}<rect x="135" y="78" width="50" height="44" rx="7" className="art-line"/><path d="M145 90h30m-30 10h20m-20 10h25" className="art-soft"/></>}
-  {index === 5 && <><rect x="88" y="24" width="93" height="147" rx="12" className="art-silver"/><rect x="142" y="42" width="93" height="147" rx="12" className="art-line"/><path d="M105 47h58m-4 19h58" className="art-soft"/><rect x="108" y="109" width="32" height="32" rx="7" className="art-fill art-dim"/><rect x="182" y="133" width="32" height="32" rx="7" className="art-fill"/></>}
- </svg><span className="art-caption">{['WAKE → LISTEN → REASON → RESPOND','LOCAL AUDIO / SEGMENTED TRANSCRIPTION','TEXT → SYNTHESIS → WAVEFORM','ONE WORKFLOW / TWO RUNTIMES','PROVIDER-AGNOSTIC ARCHITECTURE','ISOLATED SPACES / ANDROID'][index]}</span></div>;
+
+// Small, hand-authored architecture illustrations, not fabricated product screenshots.
+function ProjectArt({ index, parallax = false }: { index: number; parallax?: boolean }) {
+  return (
+    <figure className={`project-art art-${index}`} data-parallax={parallax ? "" : undefined}>
+      <div className="art-stage">
+        <svg viewBox="0 0 420 248" className="project-diagram" fill="none" aria-hidden="true">
+          {index === 0 && (
+            <>
+              <rect x="22" y="23" width="376" height="203" rx="6" className="diagram-frame" />
+              <path d="M22 57h376" className="diagram-soft" />
+              {[39, 51, 63].map((x) => (
+                <circle key={x} cx={x} cy="40" r="2.5" className="diagram-dot" />
+              ))}
+              <text x="79" y="44" className="diagram-small">
+                ZAYRO / LOCAL SPEECH
+              </text>
+              <text x="43" y="83" className="diagram-mono">
+                $ listen
+              </text>
+              <g className="diagram-flow">
+                <rect x="43" y="103" width="92" height="65" rx="3" className="diagram-node" />
+                <rect x="164" y="103" width="92" height="65" rx="3" className="diagram-node" />
+                <rect
+                  x="285"
+                  y="103"
+                  width="92"
+                  height="65"
+                  rx="3"
+                  className="diagram-node-accent"
+                />
+                <path
+                  d="M135 135h29m-6-5 6 5-6 5M256 135h29m-6-5 6 5-6 5"
+                  className="diagram-accent"
+                />
+                <path
+                  d="M78 120v19a11 11 0 0 0 22 0v-19M84 146v7m-7 0h14"
+                  className="diagram-accent"
+                />
+                <path
+                  d="M181 128h8m0-9v23m8-28v26m8-20v15m8-25v31m8-19v12m8-14v16m8-19v21"
+                  className="diagram-accent"
+                />
+                <path
+                  d="M305 126h8l11-8v27l-11-8h-8zM330 125q9 8 0 16m8-21q13 13 0 26"
+                  className="diagram-accent"
+                />
+                <text x="89" y="161" textAnchor="middle" className="diagram-small">
+                  WAKE
+                </text>
+                <text x="210" y="161" textAnchor="middle" className="diagram-small">
+                  TRANSCRIBE
+                </text>
+                <text x="331" y="161" textAnchor="middle" className="diagram-small">
+                  SPEAK
+                </text>
+              </g>
+              <path d="M43 191h48m7 0h21m10 0h82m8 0h37" className="diagram-soft" />
+              <text x="43" y="211" className="diagram-small">
+                OFFLINE FALLBACK / CONFIGURABLE REASONING
+              </text>
+            </>
+          )}
+          {index === 1 && (
+            <>
+              <rect x="23" y="28" width="374" height="190" rx="5" className="diagram-frame" />
+              <text x="40" y="52" className="diagram-small">
+                SOURCE AUDIO
+              </text>
+              <path d="M40 100h340" className="diagram-soft" />
+              {Array.from({ length: 38 }, (_, i) => {
+                // Rounded integer dimensions make the server-rendered and client SVG identical.
+                const height = Math.round(12 + Math.abs(Math.sin(i * 0.76)) * ((i % 7) + 19));
+                return (
+                  <rect
+                    key={i}
+                    x={Math.round((40 + i * 8.9) * 10) / 10}
+                    y={100 - height}
+                    width="3"
+                    height={height * 2}
+                    rx="1.5"
+                    className={i % 3 ? "diagram-wave" : "diagram-wave-strong"}
+                  />
+                );
+              })}
+              {[40, 150, 260, 380].map((x) => (
+                <path key={x} d={`M${x} 139v7`} className="diagram-soft" />
+              ))}
+              <path d="M40 145h340" className="diagram-soft" />
+              <rect x="40" y="156" width="104" height="17" rx="2" className="diagram-node-accent" />
+              <rect x="150" y="156" width="104" height="17" rx="2" className="diagram-node" />
+              <rect x="260" y="156" width="120" height="17" rx="2" className="diagram-node" />
+              <text x="40" y="194" className="diagram-small">
+                TIMESTAMPS / LOCAL TRANSCRIPTION
+              </text>
+              <text x="380" y="194" textAnchor="end" className="diagram-small">
+                TXT · SRT
+              </text>
+            </>
+          )}
+          {index === 2 && (
+            <>
+              <rect x="35" y="43" width="119" height="163" rx="4" className="diagram-frame" />
+              <text x="49" y="64" className="diagram-small">
+                SCRIPT
+              </text>
+              {[82, 98, 114, 145, 161, 177].map((y, i) => (
+                <path key={y} d={`M49 ${y}h${i % 3 === 2 ? 56 : 91}`} className="diagram-soft" />
+              ))}
+              {[0, 1, 2].map((i) => (
+                <g key={i}>
+                  <rect
+                    x="184"
+                    y={57 + i * 48}
+                    width="83"
+                    height="30"
+                    rx="3"
+                    className="diagram-node"
+                  />
+                  <path d={`M194 ${72 + i * 48}h61`} className="diagram-accent" />
+                </g>
+              ))}
+              <path
+                d="M154 125h19m-5-5 5 5-5 5M267 125h19m-5-5 5 5-5 5"
+                className="diagram-accent"
+              />
+              <rect x="290" y="76" width="95" height="97" rx="4" className="diagram-node-accent" />
+              <path
+                d="M303 124h4m3-8v16m6-24v32m6-21v10m6-26v42m6-30v18m6-28v38m6-19v8m6-27v34m6-24v14m6-14v14m6-12v10"
+                className="diagram-accent"
+              />
+              <text x="225" y="207" textAnchor="middle" className="diagram-small">
+                CHUNKS
+              </text>
+              <text x="337" y="192" textAnchor="middle" className="diagram-small">
+                WAV
+              </text>
+            </>
+          )}
+          {index === 3 && (
+            <>
+              <rect x="24" y="35" width="170" height="177" rx="4" className="diagram-frame" />
+              <text x="40" y="58" className="diagram-small">
+                IMAGE WORKFLOW
+              </text>
+              <rect x="40" y="73" width="138" height="101" rx="2" className="diagram-node" />
+              <circle cx="143" cy="104" r="15" className="diagram-soft" />
+              <path d="m43 170 40-49 27 30 20-18 35 37" className="diagram-accent" />
+              <path d="M40 188h90m-90 12h59" className="diagram-soft" />
+              <path d="M194 123h26V74h39m-39 49v49h39" className="diagram-accent" />
+              <rect x="259" y="41" width="135" height="65" rx="4" className="diagram-node-accent" />
+              <text x="276" y="67" className="diagram-small">
+                LOCAL
+              </text>
+              <text x="276" y="84" className="diagram-mono">
+                localhost
+              </text>
+              <rect x="259" y="139" width="135" height="65" rx="4" className="diagram-node" />
+              <text x="276" y="165" className="diagram-small">
+                CLOUD
+              </text>
+              <text x="276" y="182" className="diagram-mono">
+                API provider
+              </text>
+              <circle cx="220" cy="123" r="4" className="diagram-dot" />
+            </>
+          )}
+          {index === 4 && (
+            <>
+              <rect x="25" y="36" width="370" height="175" rx="4" className="diagram-frame" />
+              <text x="42" y="60" className="diagram-small">
+                PROVIDER-AGNOSTIC ROUTING
+              </text>
+              <rect x="42" y="86" width="95" height="100" rx="3" className="diagram-node" />
+              <text x="89" y="107" textAnchor="middle" className="diagram-small">
+                REQUEST
+              </text>
+              {[120, 134, 148].map((y) => (
+                <path key={y} d={`M58 ${y}h63`} className="diagram-soft" />
+              ))}
+              <rect x="167" y="108" width="88" height="54" rx="3" className="diagram-node-accent" />
+              <text x="211" y="134" textAnchor="middle" className="diagram-small">
+                ADAPTER
+              </text>
+              <path
+                d="M137 135h30m88 0h16V93h20m-20 42h20m-20 0v42h20"
+                className="diagram-accent"
+              />
+              {[78, 120, 162].map((y, i) => (
+                <g key={y}>
+                  <rect x="291" y={y} width="87" height="28" rx="3" className="diagram-node" />
+                  <text x="334" y={y + 18} textAnchor="middle" className="diagram-small">
+                    PROVIDER {i + 1}
+                  </text>
+                </g>
+              ))}
+            </>
+          )}
+          {index === 5 && (
+            <>
+              <g transform="translate(41 16)">
+                <rect x="31" y="7" width="120" height="209" rx="17" className="diagram-frame" />
+                <rect x="46" y="36" width="90" height="160" rx="6" className="diagram-node" />
+                <path d="M77 22h29" className="diagram-soft" />
+                <text x="91" y="56" textAnchor="middle" className="diagram-small">
+                  ORIGINAL
+                </text>
+                <rect x="75" y="89" width="34" height="34" rx="7" className="diagram-node-accent" />
+                <path d="M80 106h24m-12-12v24" className="diagram-soft" />
+              </g>
+              <g className="diagram-depth" transform="translate(208 28)">
+                <rect
+                  x="23"
+                  y="9"
+                  width="120"
+                  height="209"
+                  rx="17"
+                  className="diagram-node-accent"
+                />
+                <rect x="38" y="38" width="90" height="160" rx="6" className="diagram-frame" />
+                <path d="M69 24h29" className="diagram-soft" />
+                <text x="83" y="58" textAnchor="middle" className="diagram-small">
+                  SECOND SPACE
+                </text>
+                <rect x="67" y="91" width="34" height="34" rx="7" className="diagram-node-accent" />
+                <path d="M72 108h24m-12-12v24" className="diagram-accent" />
+              </g>
+              <path d="M192 122h32m-6-6 6 6-6 6" className="diagram-accent" />
+            </>
+          )}
+        </svg>
+      </div>
+      <figcaption className="art-caption">
+        <span>Architecture sketch</span>
+        <span>{projectCaptions[index]}</span>
+      </figcaption>
+    </figure>
+  );
 }
+
 function Portfolio() {
- const [loaderVisible,setLoaderVisible] = useState(false);
- const [menuOpen,setMenuOpen] = useState(false);
- const [active,setActive] = useState('top');
- const [selected,setSelected] = useState<Project | null>(null);
- const [stackCategory,setStackCategory] = useState(-1);
- const rootRef = useRef<HTMLDivElement>(null);
- const cursorRef = useRef<HTMLDivElement>(null);
- const menuRef = useRef<HTMLButtonElement>(null);
- const triggerRef = useRef<HTMLButtonElement | null>(null);
- useEffect(()=>{
-  const root=rootRef.current; if(!root)return;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduced)root.classList.add('motion-ready');
-  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -30px 0px'});
-  root.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
-  let frame=0;
-  const scroll=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{root.style.setProperty('--ambient-scroll',String(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));let current='top';navigation.forEach(([id])=>{const element=document.getElementById(id);if(element&&element.getBoundingClientRect().top<innerHeight*.35)current=id});setActive(current)})};
-  const move=(e:globalThis.PointerEvent)=>{if(reduced||e.pointerType!=='mouse')return;root.style.setProperty('--ambient-x',`${e.clientX/innerWidth*100}%`);root.style.setProperty('--ambient-y',`${e.clientY/innerHeight*100}%`);const cursor=cursorRef.current;if(cursor){cursor.style.transform=`translate(${e.clientX-12}px,${e.clientY-12}px)`;cursor.classList.add('is-visible')}};
-  const leave=()=>cursorRef.current?.classList.remove('is-visible');
-  const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMenuOpen(false);if(menuOpen)menuRef.current?.focus()}};
-  scroll();window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerleave',leave);window.addEventListener('keydown',close);
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',scroll);window.removeEventListener('pointermove',move);document.removeEventListener('pointerleave',leave);window.removeEventListener('keydown',close)};
- },[menuOpen]);
- const openProject=(project:Project,event?: React.MouseEvent<HTMLButtonElement>)=>{if(event)triggerRef.current=event.currentTarget;setSelected(project)};
- const tilt=(event:PointerEvent<HTMLElement>)=>{
-  if(event.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const el=event.currentTarget,rect=el.getBoundingClientRect();el.style.transform=`perspective(1000px) rotateX(${-(event.clientY-rect.top-rect.height/2)/rect.height*3}deg) rotateY(${(event.clientX-rect.left-rect.width/2)/rect.width*3}deg)`;
- };
- const resetTilt=(event:PointerEvent<HTMLElement>)=>{event.currentTarget.style.transform=''};
- const magnetic = (event: PointerEvent<HTMLAnchorElement>) => {
-  if(event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const rect=event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.translate=`${(event.clientX-rect.left-rect.width/2)*.1}px ${(event.clientY-rect.top-rect.height/2)*.15}px`;
- };
- const resetMagnetic = (event: PointerEvent<HTMLAnchorElement>) => { event.currentTarget.style.translate=''; };
- const selectedIndex=selected?projects.indexOf(selected):-1;
- return <div className="portfolio" ref={rootRef}>
-  <a href="#main" className="skip-link">Skip to content</a><div className="progress-line" aria-hidden="true"/><div ref={cursorRef} className="cursor-reticle" aria-hidden="true"/><div className="initial-signature" aria-hidden="true"><span>aa.</span></div>
-  <header className="floating-header"><div className="nav-shell"><a className="brand" href="#top" aria-label="Abdullah Ansari home"><span className="brand-mark">aa.</span><span className="brand-label">ABDULLAH ANSARI<span>Independent developer</span></span></a><nav className="desktop-nav" aria-label="Main navigation">{navigation.map(([id,label])=><Button key={id} variant="navigation" asChild><a href={`#${id}`} aria-current={active===id?'location':undefined}>{label}</a></Button>)}</nav><ExternalLink href={github} className="header-github"><Github size={14}/>GitHub</ExternalLink><Button ref={menuRef} variant="glass" className="phone-toggle icon-action" aria-label={menuOpen?'Close navigation':'Open navigation'} aria-expanded={menuOpen} aria-controls="phone-navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X/>:<Menu/>}</Button></div>{menuOpen&&<nav className="phone-nav" id="phone-navigation" aria-label="Phone navigation">{navigation.map(([id,label])=><Button variant="navigation" asChild key={id}><a href={`#${id}`} aria-current={active===id?'location':undefined} onClick={()=>setMenuOpen(false)}>{label}<ArrowUpRight/></a></Button>)}<Button variant="navigation" asChild><ExternalLink href={github}>GitHub</ExternalLink></Button></nav>}</header>
-  <main id="main">
-   <HeroSequence id="top" endAt="lab" aria-labelledby="hero-title" poster={`${import.meta.env.BASE_URL}hero-frames/frame_000001.jpg`} frameCount={483}><div className="container hero-inner"><div className="hero-topline hero-entrance"><span className="eyebrow">Independent by nature</span><span className="availability"><i/>Open for freelance & collaboration</span></div><h1 id="hero-title" className="hero-entrance"><span>Abdullah</span><span><em>Ansari.</em></span></h1><p className="hero-identity hero-entrance">DEVELOPER · COMPUTER SCIENCE ENGINEERING STUDENT<br/>CYBER SECURITY ENTHUSIAST</p><p className="hero-description hero-entrance">I build thoughtful software that keeps you in control. Local-first AI, privacy-focused applications, and independent experiments — engineered with intention.</p><div className="hero-actions hero-entrance"><Button variant="studio" asChild><a href="#work" onPointerMove={magnetic} onPointerLeave={resetMagnetic}>Explore my work <ArrowDown/></a></Button><Button variant="glass" asChild><ExternalLink href={github}><Github/>GitHub</ExternalLink></Button></div></div><span className="engine-label" aria-hidden="true">LOCAL-FIRST / PRIVACY BY DESIGN</span><div className="floating-signal" aria-hidden="true"><div className="signal-title"><span>ON-DEVICE INTELLIGENCE</span><AudioLines size={12}/></div><div className="signal-bars">{Array.from({length:33},(_,i)=><span key={i} style={{height:`${round(10+Math.abs(Math.sin(i*.8))*27)}px`,animationDelay:`${round(i*.06)}s`}}/>)}</div><div className="signal-foot"><LockKeyhole size={10}/>Your data. Your machine.</div></div><div className="container hero-bottom"><a className="scroll-cue" href="#work"><ArrowDown size={13}/>SCROLL TO EXPLORE</a><span className="index-label">SOFTWARE, THOUGHTFULLY BUILT.</span><span className="mono">PORTFOLIO / 2026</span></div></HeroSequence>
-   <div className="container identity-strip"><span><GraduationCap/>B.Tech CSE · Cyber Security · Year 2</span><span><Code2/>Python / TypeScript / Kotlin / Dart</span><span><ShieldCheck/>Local-first. Privacy-minded.</span></div>
-   <section className="section container" id="work" aria-labelledby="work-heading"><SectionHeading number="01" label="Selected work" title="Ideas made" accent="real.">Six independent projects. From on-device intelligence to thoughtful interfaces — built, tested, and open to explore.</SectionHeading><h2 className="sr-only" id="work-heading">Selected work</h2><div className="bento-grid">{projects.map((project,index)=><article key={project.id} className="work-card reveal" onPointerMove={tilt} onPointerLeave={resetTilt}><div className="card-top"><span className="section-number">PROJECT / {String(index+1).padStart(2,'0')}</span><span className={`status ${project.status==='in development'?'development':''}`}>{project.status}</span></div><ProjectArt index={index}/><div className="card-body"><p className="card-kind">{project.kind}</p><h3><Button variant="ghost" className="project-title-link" onClick={e=>openProject(project,e)} aria-label={`Explore ${project.name}`}>{project.name}<ArrowUpRight/></Button></h3><p className="card-description">{project.description}</p><div className="tags">{project.tags.map(tag=><span className="tag" key={tag}>{tag}</span>)}</div><div className="card-actions"><ExternalLink className="text-link" href={project.href}>Repository</ExternalLink><Button variant="ghost" className="notes-button" onClick={e=>openProject(project,e)} aria-label={`Engineering notes for ${project.name}`}>Engineering notes <ArrowRight/></Button></div></div></article>)}</div><div className="work-foot"><p>Everything above links to its public source. I don’t publish usage numbers or stars — read the code instead.</p><ExternalLink href={`${github}?tab=repositories`} className="text-link">All repositories</ExternalLink></div></section>
-   <section className="section about-section" id="about" aria-labelledby="about-heading"><div className="container"><SectionHeading number="02" label="The person behind the code" title="Curiosity meets" accent="craft."/><h2 id="about-heading" className="sr-only">About Abdullah</h2><div className="about-layout"><div className="reveal"><p className="about-statement">I learn by building<br/>things that <em>work.</em></p><div className="education-row"><GraduationCap/><div>Second-year B.Tech Computer Science<span>Cyber Security specialisation</span></div></div></div><div className="about-copy reveal">{about.map((paragraph,i)=><p key={i}>{paragraph}</p>)}</div></div><div className="principles">{principles.map((principle,i)=>{const Icon=principleIcons[i]??ShieldCheck;return <div className="principle reveal" key={principle.title}><Icon/><h3>{principle.title}</h3><p>{principle.description}</p></div>})}</div></div></section>
-   <section className="section container" id="stack" aria-labelledby="stack-heading"><SectionHeading number="03" label="The working toolkit" title="Tools for" accent="possibility.">An inventory of what actually appears across my repositories — a working toolkit, not a proficiency ranking.</SectionHeading><h2 className="sr-only" id="stack-heading">Technology stack</h2><div className="stack-tabs" role="tablist" aria-label="Technology categories">{['All tools',...stack.map(g=>g.name==='Languages'?'Programming languages':g.name==='Platform'?'Platforms & tools':g.name)].map((name,i)=><Button variant="ghost" className="stack-tab" role="tab" id={`stack-tab-${i}`} key={name} aria-selected={stackCategory===i-1} aria-controls="technology-panel" tabIndex={stackCategory===i-1?0:-1} onKeyDown={event=>{
- if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
- event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?stack.length:(i+(event.key==='ArrowRight'?1:-1)+stack.length+1)%(stack.length+1);
- setStackCategory(next-1);document.getElementById(`stack-tab-${next}`)?.focus();
- }} onClick={()=>setStackCategory(i-1)}>{name}</Button>)}</div><div id="technology-panel" role="tabpanel" aria-labelledby={`stack-tab-${stackCategory+1}`} className="technology-grid">{stack.flatMap((group,i)=>stackCategory===-1||stackCategory===i?group.items.map((name,index)=><div className="technology" key={name}><span className="technology-icon">{['{ }','⌘','</>','⟐','◇','[ ]'][index%6]}</span><span className="technology-name">{name}<ArrowUpRight/></span></div>):[])}</div><p className="stack-caption mono">BUILT WITH. NOT JUST LISTED.</p></section>
-   <section className="section container" id="lab" aria-labelledby="lab-heading"><SectionHeading number="04" label="Experiments & explorations" title="Inside the" accent="lab.">Smaller builds, apps in progress and experiments. Real source, honest development states.</SectionHeading><h2 className="sr-only" id="lab-heading">The lab</h2><div className="lab-grid">{labs.map((lab,i)=>{const Icon=labIcons[i]??FlaskConical;return <a className="lab-card reveal" href={lab.href} key={lab.name} target="_blank" rel="noreferrer"><div className="lab-top"><Icon className="lab-symbol"/><span className={`status ${lab.status==='in development'?'development':''}`}>{lab.status}</span></div><h3 className="lab-title">{lab.name}<ArrowUpRight/></h3><p>{lab.description}</p><span className="sr-only">Repository, opens in a new tab</span></a>})}</div><div className="lab-bottom"><Button variant="glass" asChild><ExternalLink href={`${github}?tab=repositories`}>Browse all repositories</ExternalLink></Button></div></section>
-   <section className="section contact-section" id="contact" aria-labelledby="contact-heading"><video className="contact-background-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1}><source src={`${import.meta.env.BASE_URL}contact-background.mp4`} type="video/mp4" /></video><div className="container reveal"><span className="eyebrow">05 / Let’s build something meaningful</span><h2 id="contact-heading">Have something<br/><em>worth building?</em></h2><p className="contact-copy">I’m open to thoughtful collaborations, freelance inquiries, and conversations about software, AI and security.</p><div className="contact-actions"><Button variant="studio" asChild><ExternalLink href={github}>Connect on GitHub</ExternalLink></Button><Button variant="glass" asChild><ExternalLink href={`${github}?tab=repositories`}>Browse repositories</ExternalLink></Button></div><p className="contact-note">GitHub is the best place to reach me.</p></div></section>
-  </main><footer className="footer"><div className="container footer-inner"><a href="#top" className="footer-name">Abdullah Ansari<span className="text-primary">.</span></a><span>© 2026 Abdullah Ansari · Independent by nature.</span><a href="#top" className="back-top">BACK TO TOP <ArrowUp size={13}/></a></div></footer>
-  <Dialog.Root open={selected!==null} onOpenChange={open=>{if(!open)setSelected(null)}}><Dialog.Portal><Dialog.Overlay className="project-overlay"/><Dialog.Content className="project-dialog" onCloseAutoFocus={event=>{event.preventDefault();triggerRef.current?.focus()}}>{selected&&<><div className="dialog-top"><span className="eyebrow">PROJECT / {String(selectedIndex+1).padStart(2,'0')}</span><Dialog.Close asChild><Button variant="glass" className="icon-action" aria-label="Close project"><X/></Button></Dialog.Close></div><ProjectArt index={selectedIndex}/><div className="dialog-body"><p className="card-kind">{selected.kind}</p><Dialog.Title>{selected.name}</Dialog.Title><Dialog.Description className="dialog-description">{selected.description}</Dialog.Description><div className="tags">{selected.tags.map(tag=><span className="tag" key={tag}>{tag}</span>)}</div><div className="dialog-notes"><h3>ENGINEERING NOTES / HOW IT IS BUILT</h3><ol>{selected.notes.map((note,i)=><li key={i}><span className="note-index">{String(i+1).padStart(2,'0')}</span><span>{note}</span></li>)}</ol></div><div className="dialog-bottom"><Button variant="studio" asChild><ExternalLink href={selected.href}><Github/>View repository</ExternalLink></Button><span className="status">{selected.status}</span><div className="dialog-nav"><Button variant="glass" className="icon-action" aria-label="Previous project" onClick={()=>setSelected(projects[(selectedIndex+projects.length-1)%projects.length]??null)}><ArrowLeft/></Button><Button variant="glass" className="icon-action" aria-label="Next project" onClick={()=>setSelected(projects[(selectedIndex+1)%projects.length]??null)}><ArrowRight/></Button></div></div></div></>}</Dialog.Content></Dialog.Portal></Dialog.Root>
- </div>;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState("top");
+  const [selected, setSelected] = useState<Project | null>(null);
+  const [stackCategory, setStackCategory] = useState(-1);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const contactVideoRef = useRef<HTMLVideoElement>(null);
+  const contactMotionEnabled = useRef(true);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const depthQuery = window.matchMedia("(min-width: 768px) and (pointer: fine)");
+    const depthVisible = new Set<HTMLElement>();
+    const reveals = Array.from(root.querySelectorAll<HTMLElement>(".reveal"));
+    const depthElements = Array.from(root.querySelectorAll<HTMLElement>("[data-parallax]"));
+    const sections = navigation.map(([id]) => [id, document.getElementById(id)] as const);
+    let frame = 0;
+
+    const reveal =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-visible");
+                  reveal?.unobserve(entry.target);
+                }
+              }
+            },
+            { threshold: 0.06, rootMargin: "0px 0px -16px 0px" },
+          )
+        : null;
+    const depth =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                const element = entry.target as HTMLElement;
+                if (entry.isIntersecting) depthVisible.add(element);
+                else {
+                  depthVisible.delete(element);
+                  element.style.removeProperty("--art-shift");
+                }
+              }
+              schedule();
+            },
+            { rootMargin: "60px 0px" },
+          )
+        : null;
+
+    function sync() {
+      frame = 0;
+      if (!root) return;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const intro = sections[0]?.[1];
+      if (intro)
+        root.dataset["heroPastIntro"] = String(
+          intro.getBoundingClientRect().top < -window.innerHeight * 0.72,
+        );
+      root.style.setProperty(
+        "--page-progress",
+        String(Math.max(0, Math.min(1, window.scrollY / maxScroll))),
+      );
+      let current = "top";
+      for (const [id, element] of sections) {
+        if (element && element.getBoundingClientRect().top < window.innerHeight * 0.36)
+          current = id;
+      }
+      setActive((value) => (value === current ? value : current));
+      if (!motion.matches && depthQuery.matches) {
+        // Only visible illustrations move, by at most 17px. Text and hit areas stay fixed.
+        for (const element of depthVisible) {
+          const rect = element.getBoundingClientRect();
+          const delta =
+            (window.innerHeight / 2 - (rect.top + rect.height / 2)) /
+            (window.innerHeight + rect.height);
+          const offset = Math.max(-17, Math.min(17, delta * 42));
+          element.style.setProperty("--art-shift", `${offset.toFixed(1)}px`);
+        }
+      }
+    }
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(sync);
+    }
+    function syncMotion() {
+      root?.classList.toggle("motion-ready", !!reveal && !motion.matches);
+      if (motion.matches || !depthQuery.matches) {
+        for (const element of depthElements) element.style.removeProperty("--art-shift");
+      }
+      schedule();
+    }
+    reveals.forEach((element) => reveal?.observe(element));
+    depthElements.forEach((element) => depth?.observe(element));
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    depthQuery.addEventListener("change", syncMotion);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      reveal?.disconnect();
+      depth?.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      motion.removeEventListener("change", syncMotion);
+      depthQuery.removeEventListener("change", syncMotion);
+      root.classList.remove("motion-ready");
+      depthElements.forEach((element) => element.style.removeProperty("--art-shift"));
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const video = contactVideoRef.current;
+    if (!video) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    const update = () => {
+      if (visible && !document.hidden && !motion.matches && contactMotionEnabled.current) {
+        void video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              visible = entry?.isIntersecting ?? false;
+              update();
+            },
+            { threshold: 0.12 },
+          )
+        : null;
+    observer?.observe(video);
+    motion.addEventListener("change", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer?.disconnect();
+      motion.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", update);
+      video.pause();
+    };
+  }, []);
+
+  const toggleVideo = () => {
+    const video = contactVideoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      contactMotionEnabled.current = true;
+      void video.play().catch(() => {});
+    } else {
+      contactMotionEnabled.current = false;
+      video.pause();
+    }
+  };
+  const openProject = (project: Project, event: React.MouseEvent<HTMLButtonElement>) => {
+    triggerRef.current = event.currentTarget;
+    setSelected(project);
+  };
+  const selectedIndex = selected ? projects.indexOf(selected) : -1;
+
+  return (
+    <div className="portfolio" ref={rootRef}>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <div className="progress-line" aria-hidden="true" />
+      <header className="floating-header">
+        <div className="nav-shell">
+          <a className="brand" href="#top" aria-label="Abdullah Ansari home">
+            <span className="brand-mark" aria-hidden="true">
+              aa.
+            </span>
+            <span className="brand-label">
+              Abdullah Ansari<span>Developer / CSE</span>
+            </span>
+          </a>
+          <nav className="desktop-nav" aria-label="Main navigation">
+            {navigation.map(([id, label]) => (
+              <Button key={id} variant="navigation" asChild>
+                <a href={`#${id}`} aria-current={active === id ? "location" : undefined}>
+                  {label}
+                </a>
+              </Button>
+            ))}
+          </nav>
+          <ExternalLink href={github} className="header-github">
+            <Github size={16} />
+            GitHub
+          </ExternalLink>
+          <Button
+            ref={menuRef}
+            variant="glass"
+            className="phone-toggle icon-action"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            aria-controls="phone-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </Button>
+        </div>
+        {menuOpen && (
+          <nav className="phone-nav" id="phone-navigation" aria-label="Phone navigation">
+            {navigation.map(([id, label]) => (
+              <Button variant="navigation" asChild key={id}>
+                <a
+                  href={`#${id}`}
+                  aria-current={active === id ? "location" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {label}
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              </Button>
+            ))}
+            <Button variant="navigation" asChild>
+              <ExternalLink href={github}>GitHub</ExternalLink>
+            </Button>
+          </nav>
+        )}
+      </header>
+
+      <main id="main">
+        <HeroSequence
+          id="top"
+          endAt="lab"
+          aria-labelledby="hero-title"
+          poster={`${import.meta.env.BASE_URL}hero-frames/frame_000001.jpg`}
+          frameCount={483}
+        >
+          <div className="container hero-inner">
+            <div className="hero-topline hero-entrance">
+              <span className="eyebrow">Portfolio / 2026</span>
+              <span className="availability">
+                <i aria-hidden="true" />
+                Available for freelance & collaboration
+              </span>
+            </div>
+            <h1 id="hero-title" className="hero-entrance">
+              <span>Abdullah</span>
+              <span>
+                <em>Ansari.</em>
+              </span>
+            </h1>
+            <p className="hero-identity hero-entrance">Developer &amp; Cyber Security student</p>
+            <p className="hero-description hero-entrance">
+              I build browser games and software that keeps people in control: local-first AI, audio
+              tools and privacy-minded applications.
+            </p>
+            <div className="hero-actions hero-entrance">
+              <Button variant="studio" asChild>
+                <a href="#work">
+                  Selected work <ArrowDown aria-hidden="true" />
+                </a>
+              </Button>
+              <Button variant="glass" asChild>
+                <ExternalLink href={github}>
+                  <Github aria-hidden="true" />
+                  GitHub
+                </ExternalLink>
+              </Button>
+            </div>
+            <figure className="hero-scene">
+              <img
+                src={`${import.meta.env.BASE_URL}hero-frames/frame_000210.jpg`}
+                alt=""
+                width={1280}
+                height={720}
+                decoding="async"
+              />
+              <figcaption>
+                <span>Motion study</span>
+                <span>Frame 210 / 483</span>
+              </figcaption>
+            </figure>
+          </div>
+          <div className="container hero-bottom">
+            <a className="scroll-cue" href="#work">
+              <ArrowDown aria-hidden="true" />
+              Scroll to explore
+            </a>
+          </div>
+        </HeroSequence>
+
+        <div className="container identity-strip">
+          <span>
+            <small>Education</small>B.Tech CSE / Cyber Security / Year 2
+          </span>
+          <span>
+            <small>Working languages</small>Python · TypeScript · Kotlin · Dart
+          </span>
+          <span>
+            <small>Focus</small>Local-first and privacy-minded software
+          </span>
+        </div>
+
+        <section
+          className="section container work-section"
+          id="work"
+          aria-labelledby="work-heading"
+        >
+          <SectionHeading id="work-heading" number="01" title="Selected work">
+            Recent browser games and six independent software projects, with notes on the
+            engineering behind them.
+          </SectionHeading>
+          <RecentWork />
+          <div className="work-index">
+            {projects.map((project, index) => (
+              <article
+                key={project.id}
+                className={`work-card reveal ${index === 0 || index === 3 ? "work-featured" : ""}`}
+              >
+                <div className="card-top">
+                  <span className="section-number">
+                    {String(index + 1).padStart(2, "0")} / {project.kind}
+                  </span>
+                  <span
+                    className={`status ${project.status === "in development" ? "development" : ""}`}
+                  >
+                    {project.status}
+                  </span>
+                </div>
+                <ProjectArt index={index} parallax />
+                <div className="card-body">
+                  <h3>
+                    <Button
+                      variant="ghost"
+                      className="project-title-link"
+                      onClick={(event) => openProject(project, event)}
+                      aria-label={`Explore ${project.name}`}
+                    >
+                      {project.name}
+                      <ArrowUpRight aria-hidden="true" />
+                    </Button>
+                  </h3>
+                  <p className="card-description">{project.description}</p>
+                  <div className="tags" aria-label="Technology">
+                    {project.tags.map((tag) => (
+                      <span className="tag" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="card-actions">
+                    <ExternalLink className="text-link" href={project.href}>
+                      Repository
+                    </ExternalLink>
+                    <Button
+                      variant="ghost"
+                      className="notes-button"
+                      onClick={(event) => openProject(project, event)}
+                      aria-label={`Engineering notes for ${project.name}`}
+                    >
+                      Engineering notes <ArrowRight aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <ProjectDepth />
+          <div className="work-foot">
+            <span>Project status and source are listed above.</span>
+            <ExternalLink href={`${github}?tab=repositories`} className="text-link">
+              All repositories
+            </ExternalLink>
+          </div>
+        </section>
+
+        <section className="section about-section" id="about" aria-labelledby="about-heading">
+          <div className="container">
+            <SectionHeading id="about-heading" number="02" title="About" />
+            <div className="about-layout">
+              <div className="about-profile reveal">
+                <p className="about-statement">
+                  I learn by building things that <em>work.</em>
+                </p>
+                <div className="education-row">
+                  <GraduationCap aria-hidden="true" />
+                  <div>
+                    Second-year B.Tech Computer Science<span>Cyber Security specialisation</span>
+                  </div>
+                </div>
+              </div>
+              <div className="about-copy reveal">
+                {about.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+            <div className="principles">
+              <div className="principles-label">
+                <span className="eyebrow">FIELD NOTES</span>
+                <h3>How I build</h3>
+              </div>
+              <div className="principles-list">
+                {principles.map((principle, index) => (
+                  <div className="principle reveal" key={principle.title}>
+                    <span className="section-number">{String(index + 1).padStart(2, "0")}</span>
+                    <h4>{principle.title}</h4>
+                    <p>{principle.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="section container stack-section"
+          id="stack"
+          aria-labelledby="stack-heading"
+        >
+          <SectionHeading id="stack-heading" number="03" title="Toolkit">
+            Technologies that appear across my repositories, organised by use rather than a
+            proficiency score.
+          </SectionHeading>
+          <div className="stack-tabs" role="tablist" aria-label="Technology categories">
+            {[
+              "All tools",
+              ...stack.map((group) =>
+                group.name === "Languages"
+                  ? "Programming languages"
+                  : group.name === "Platform"
+                    ? "Platforms & tools"
+                    : group.name,
+              ),
+            ].map((name, index) => (
+              <Button
+                variant="ghost"
+                className="stack-tab"
+                role="tab"
+                id={`stack-tab-${index}`}
+                key={name}
+                aria-selected={stackCategory === index - 1}
+                aria-controls="technology-panel"
+                tabIndex={stackCategory === index - 1 ? 0 : -1}
+                onKeyDown={(event) => {
+                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                  event.preventDefault();
+                  const next =
+                    event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? stack.length
+                        : (index + (event.key === "ArrowRight" ? 1 : -1) + stack.length + 1) %
+                          (stack.length + 1);
+                  setStackCategory(next - 1);
+                  document.getElementById(`stack-tab-${next}`)?.focus();
+                }}
+                onClick={() => setStackCategory(index - 1)}
+              >
+                {name}
+              </Button>
+            ))}
+          </div>
+          <div
+            id="technology-panel"
+            role="tabpanel"
+            aria-labelledby={`stack-tab-${stackCategory + 1}`}
+            className="technology-grid"
+          >
+            {stack.map(
+              (group, index) =>
+                (stackCategory === -1 || stackCategory === index) && (
+                  <div className="technology-group" key={group.name}>
+                    <div className="technology-group-title">
+                      <span className="section-number">{String(index + 1).padStart(2, "0")}</span>
+                      <h3>{group.name}</h3>
+                    </div>
+                    <ul>
+                      {group.items.map((name) => (
+                        <li className="technology" key={name}>
+                          {name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ),
+            )}
+          </div>
+        </section>
+
+        <section className="section container lab-section" id="lab" aria-labelledby="lab-heading">
+          <SectionHeading id="lab-heading" number="04" title="The lab">
+            Smaller projects, app prototypes, and experiments in progress.
+          </SectionHeading>
+          <div className="lab-grid">
+            {labs.map((lab, index) => {
+              const Icon = labIcons[index] ?? FlaskConical;
+              return (
+                <a
+                  className="lab-card reveal"
+                  href={lab.href}
+                  key={lab.name}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="lab-top">
+                    <Icon className="lab-symbol" aria-hidden="true" />
+                  </span>
+                  <h3 className="lab-title">{lab.name}</h3>
+                  <p>{lab.description}</p>
+                  <span
+                    className={`status ${lab.status === "in development" ? "development" : ""}`}
+                  >
+                    {lab.status}
+                  </span>
+                  <ArrowUpRight className="lab-arrow" aria-hidden="true" />
+                  <span className="sr-only">Repository, opens in a new tab</span>
+                </a>
+              );
+            })}
+          </div>
+          <div className="lab-bottom">
+            <ExternalLink href={`${github}?tab=repositories`} className="text-link">
+              Browse all repositories
+            </ExternalLink>
+          </div>
+        </section>
+
+        <section className="section contact-section" id="contact" aria-labelledby="contact-heading">
+          <video
+            ref={contactVideoRef}
+            className="contact-background-video"
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-hidden="true"
+            tabIndex={-1}
+            onPlay={() => setVideoPlaying(true)}
+            onPause={() => setVideoPlaying(false)}
+          >
+            <source src={`${import.meta.env.BASE_URL}contact-background.mp4`} type="video/mp4" />
+          </video>
+          <div className="container contact-inner reveal">
+            <span className="eyebrow">
+              <span className="chapter-index">05</span> / CONTACT
+            </span>
+            <h2 id="contact-heading">
+              Let’s talk about
+              <br />
+              <em>what you’re building.</em>
+            </h2>
+            <p className="contact-copy">
+              I’m open to freelance inquiries, collaborations and conversations about software, AI
+              and security. GitHub is the best place to reach me.
+            </p>
+            <div className="contact-actions">
+              <Button variant="studio" asChild>
+                <ExternalLink href={github}>
+                  <Github aria-hidden="true" />
+                  Connect on GitHub
+                </ExternalLink>
+              </Button>
+              <Button variant="glass" asChild>
+                <ExternalLink href={`${github}?tab=repositories`}>Browse repositories</ExternalLink>
+              </Button>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="video-toggle"
+            onClick={toggleVideo}
+            aria-label={videoPlaying ? "Pause background animation" : "Play background animation"}
+          >
+            {videoPlaying ? (
+              <Pause size={15} aria-hidden="true" />
+            ) : (
+              <Play size={15} aria-hidden="true" />
+            )}
+          </button>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <div className="container footer-inner">
+          <a href="#top" className="footer-name">
+            Abdullah Ansari<span>.</span>
+          </a>
+          <span>© 2026 Abdullah Ansari</span>
+          <a href="#top" className="back-top">
+            Back to top <ArrowUp aria-hidden="true" />
+          </a>
+        </div>
+      </footer>
+
+      <Dialog.Root
+        open={selected !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="project-overlay" />
+          <Dialog.Content
+            className="project-dialog"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              triggerRef.current?.focus();
+            }}
+          >
+            {selected && (
+              <>
+                <div className="dialog-top">
+                  <span className="eyebrow">
+                    PROJECT / {String(selectedIndex + 1).padStart(2, "0")}
+                  </span>
+                  <Dialog.Close asChild>
+                    <Button variant="glass" className="icon-action" aria-label="Close project">
+                      <X />
+                    </Button>
+                  </Dialog.Close>
+                </div>
+                <div className="dialog-body">
+                  <p className="card-kind">{selected.kind}</p>
+                  <Dialog.Title>{selected.name}</Dialog.Title>
+                  <Dialog.Description className="dialog-description">
+                    {selected.description}
+                  </Dialog.Description>
+                  <ProjectArt index={selectedIndex} />
+                  <div className="tags">
+                    {selected.tags.map((tag) => (
+                      <span className="tag" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="dialog-notes">
+                    <h3>Engineering notes / How it is built</h3>
+                    <ol>
+                      {selected.notes.map((note, index) => (
+                        <li key={index}>
+                          <span className="note-index">{String(index + 1).padStart(2, "0")}</span>
+                          <span>{note}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                  <div className="dialog-bottom">
+                    <Button variant="studio" asChild>
+                      <ExternalLink href={selected.href}>
+                        <Github aria-hidden="true" />
+                        View repository
+                      </ExternalLink>
+                    </Button>
+                    <span className="status">{selected.status}</span>
+                    <div className="dialog-nav">
+                      <Button
+                        variant="glass"
+                        className="icon-action"
+                        aria-label="Previous project"
+                        onClick={() =>
+                          setSelected(
+                            projects[(selectedIndex + projects.length - 1) % projects.length] ??
+                              null,
+                          )
+                        }
+                      >
+                        <ArrowLeft />
+                      </Button>
+                      <Button
+                        variant="glass"
+                        className="icon-action"
+                        aria-label="Next project"
+                        onClick={() =>
+                          setSelected(projects[(selectedIndex + 1) % projects.length] ?? null)
+                        }
+                      >
+                        <ArrowRight />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </div>
+  );
 }

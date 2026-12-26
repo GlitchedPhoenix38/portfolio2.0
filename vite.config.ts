@@ -9,7 +9,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // GitHub Pages serves this project from a subdirectory, so assets and the router
 // need the matching base path. Local development uses the root path.
 const GITHUB_PAGES_BASE = "/portfolioabdullah/";
-const isGithubPagesBuild = process.env.GITHUB_PAGES === "true";
+const isGithubPagesBuild = process.env["GITHUB_PAGES"] === "true";
 const base = isGithubPagesBuild ? GITHUB_PAGES_BASE : "/";
 
 export default defineConfig({

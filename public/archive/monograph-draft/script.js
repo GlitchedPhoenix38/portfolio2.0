@@ -35,7 +35,7 @@
         ticking = true;
       }
     },
-    { passive: true }
+    { passive: true },
   );
   onScroll();
 
@@ -109,7 +109,7 @@
           }
         });
       },
-      { threshold: [0, 0.15, 0.4, 0.7], rootMargin: "-68px 0px -40% 0px" }
+      { threshold: [0, 0.15, 0.4, 0.7], rootMargin: "-68px 0px -40% 0px" },
     );
 
     sections.forEach(function (section) {

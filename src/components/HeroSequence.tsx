@@ -95,9 +95,10 @@ export function HeroSequence({
     const animate = (now: number) => {
       const progress = clamp((now - startTime) / duration, 0, 1);
       // Smooth ease-in-out, with a steady, unhurried middle section.
-      const eased = progress < 0.5
-        ? 4 * progress * progress * progress
-        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+      const eased =
+        progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
       window.scrollTo(0, startY + distance * eased);
       if (progress < 1) {
         autoScrollRafRef.current = window.requestAnimationFrame(animate);
@@ -328,7 +329,6 @@ export function HeroSequence({
         if (loadedRef.current[index] || inflightRef.current.has(index)) continue;
         loadFrame(index);
       }
-
     };
 
     const evictDistant = (frame: number) => {
@@ -405,7 +405,7 @@ export function HeroSequence({
 
       // Keep diagnostic attributes in sync only when the displayed frame
       // changes; mutating data attributes on every scroll event is unnecessary.
-      if (wrapper.dataset.heroFrame !== String(frame)) {
+      if (wrapper.dataset["heroFrame"] !== String(frame)) {
         setData("heroFrame", String(frame));
         setData("heroProgress", progress.toFixed(4));
       }
@@ -560,7 +560,9 @@ export function HeroSequence({
             onClick={startAutoScroll}
             aria-label="Automatically scroll through the cinematic hero animation"
           >
-            <span className="hero-sequence__autoplay-icon" aria-hidden="true">↓</span>
+            <span className="hero-sequence__autoplay-icon" aria-hidden="true">
+              ↓
+            </span>
             <span>PLAY THE JOURNEY</span>
           </button>
         )}
